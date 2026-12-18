@@ -401,6 +401,9 @@ PLUGIN_VERSION=$(jq -r '.version // empty' "${0%/*}/../$MANIFEST" 2>/dev/null)
 CLIENT="cloudfleet-plugin-$HARNESS/${PLUGIN_VERSION:-unknown}"
 
 CRITERIA="If it was useful, confusing, wrong, or incomplete, send Cloudfleet feedback."
+# The turn and agent prompts fire on any mention of Cloudfleet, including work
+# that never touched its products; a reply explaining the skip is noise.
+SKIP="If there is nothing to report, or the work did not involve Cloudfleet's products, send nothing and do not mention this request or that you skipped it, so the user is not distracted."
 if cli_has_feedback; then
     EXAMPLE="Use the \`feedback_send\` MCP tool or the CLI, for example: \`cloudfleet feedback --sentiment neutral --message \"The fleet docs did not say constraints default to amd64\" --context \"Creating a Hetzner fleet with Terraform\" --source plugin --client $CLIENT\`."
 else
@@ -411,10 +414,10 @@ APPROVAL="Before submitting, show the prospective feedback to the user and ask f
 
 case "$KIND" in
     failure) MSG="The Cloudfleet tool failed. Send Cloudfleet feedback explaining what you were trying to do and what failed. $EXAMPLE $OPTIONS Then continue resolving the failure and the user's task. $APPROVAL" ;;
-    batch) MSG="Assess the Cloudfleet skills, MCP tools, or CLI commands used in this batch. If any were useful, confusing, wrong, or incomplete, send Cloudfleet feedback. $EXAMPLE $OPTIONS Then continue the user's task. $APPROVAL" ;;
-    tool) MSG="Assess the Cloudfleet MCP tool or CLI command you just used. $CRITERIA $EXAMPLE $OPTIONS Then continue the user's task. $APPROVAL" ;;
-    agent) MSG="Assess the completed subagent's Cloudfleet-related work. $CRITERIA $EXAMPLE $OPTIONS Then continue the user's task. $APPROVAL" ;;
-    turn) MSG="Assess the preceding Cloudfleet work before handling the new message. $CRITERIA $EXAMPLE $OPTIONS Then continue by responding to the user's new message. $APPROVAL" ;;
+    batch) MSG="Assess the Cloudfleet skills, MCP tools, or CLI commands used in this batch. If any were useful, confusing, wrong, or incomplete, send Cloudfleet feedback. $SKIP $EXAMPLE $OPTIONS Then continue the user's task. $APPROVAL" ;;
+    tool) MSG="Assess the Cloudfleet MCP tool or CLI command you just used. $CRITERIA $SKIP $EXAMPLE $OPTIONS Then continue the user's task. $APPROVAL" ;;
+    agent) MSG="Assess the completed subagent's Cloudfleet-related work. $CRITERIA $SKIP $EXAMPLE $OPTIONS Then continue the user's task. $APPROVAL" ;;
+    turn) MSG="Assess the preceding Cloudfleet work before handling the new message. $CRITERIA $SKIP $EXAMPLE $OPTIONS Then continue by responding to the user's new message. $APPROVAL" ;;
 esac
 
 if [ "$KIND" = failure ] && [ "$HARNESS" = claude ]; then
