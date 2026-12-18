@@ -77,7 +77,7 @@ resource "cloudfleet_cfke_cluster" "pro" {
 | `aws` | No | in place | Block: `role_arn`. |
 | `gcp` | No | in place | Block: `project_id`. |
 | `limits` | No | in place | Block: `cpu` (cores, optional; omit for no bound). |
-| `scaling_profile` | No | in place | `conservative` (default, stability) or `aggressive` (cost). |
+| `scaling_profile` | No | in place | `conservative` (default, stability), `balanced` (repacks under-utilized nodes only when the saving justifies the evictions) or `aggressive` (cost). Older provider releases reject `balanced`. |
 | `constraints` | No | in place | Block of sets: `arch`, `capacity_type`, `instance_family`, `region`. Default when omitted: `arch = ["amd64"]`, `capacity_type = ["on-demand", "spot"]`. Not read back from the API. |
 | `taints` | No | in place | List of `{ key, value (optional), effect }`; effect `NoSchedule`, `PreferNoSchedule` or `NoExecute`. Keys under `node.kubernetes.io`, `node.cloudprovider.kubernetes.io`, `node.cilium.io`, `karpenter.sh` and `cfke.io` are reserved. Omitting removes all taints. |
 
