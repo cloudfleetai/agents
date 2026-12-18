@@ -93,13 +93,12 @@ Changing cluster `name`, `region` or `networking`, or fleet `name` or `cluster_i
 data "cloudfleet_client_config" "me" {}
 
 provider "kubernetes" {
-  host                   = cloudfleet_cfke_cluster.this.endpoint
-  cluster_ca_certificate = base64decode(cloudfleet_cfke_cluster.this.certificate_authority)
-  token                  = data.cloudfleet_client_config.me.access_token
+  host  = cloudfleet_cfke_cluster.this.endpoint
+  token = data.cloudfleet_client_config.me.access_token
 }
 ```
 
-The token is a short-lived OAuth access token fetched during the run. Do not write it to outputs or files.
+The cluster endpoint serves a publicly trusted certificate, so no `cluster_ca_certificate` is needed. The token is a short-lived OAuth access token fetched during the run. Do not write it to outputs or files.
 
 ## Self-managed nodes
 
