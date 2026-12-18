@@ -44,7 +44,7 @@ All optional. Environment variables in parentheses.
 | `features` | No | in place | Block. When set, `gpu_sharing_strategy` (`none`/`mps`/`time_slicing`) and `gpu_max_shared_clients_per_gpu` (2-48) are both required. Also `cilium_socket_lb_host_namespace_only` (bool, needed for the Tailscale operator and Istio). GPU sharing needs Pro+. |
 | `networking` | No | replace | Block: `pod_cidr`, `service_cidr`, `dual_stack`, `pod_cidr_v6`, `service_cidr_v6` (v6 needs `dual_stack`). Pro+. |
 
-Read-only: `id`, `endpoint`, `certificate_authority` (base64), `kubernetes_version`, `status`, `created_at`, `updated_at`.
+Read-only: `id`, `endpoint`, `kubernetes_version`, `status`, `created_at`, `updated_at`. `certificate_authority` is deprecated: do not pass it to the Kubernetes or Helm provider.
 
 Create waits for status `deployed`, polling every 30 seconds for up to 20 minutes. Import: `terraform import cloudfleet_cfke_cluster.<x> <cluster_id>`.
 
