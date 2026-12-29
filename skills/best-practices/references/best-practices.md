@@ -52,19 +52,19 @@ Benefits of Local policy:
 
 ## CFKE Node Labels
 
-| Label                                  | Description                        | Example values                                                                            |
-| -------------------------------------- | ---------------------------------- | ----------------------------------------------------------------------------------------- |
-| `cfke.io/provider`                     | Cloud provider                     | `aws`, `gcp`, `hetzner` on auto-provisioned nodes; any value you set on self-managed ones |
-| `topology.kubernetes.io/region`        | Provider's own region              | `us-east-2` (AWS), `europe-west4` (GCP), `fsn1` (Hetzner)                                 |
-| `topology.kubernetes.io/zone`          | Provider's availability zone       | `us-east-2a`                                                                              |
-| `cfke.io/region` / `cfke.io/subregion` | Cloudfleet's own geography         | `europe` / `central`                                                                      |
-| `node.kubernetes.io/instance-type`     | Instance type                      | `cpx11`, `m5.large`                                                                       |
-| `cfke.io/instance-family`              | Instance family, size left to CFKE | `cpx`, `ccx`, `m5`                                                                        |
-| `kubernetes.io/arch`                   | Architecture                       | `amd64`, `arm64`                                                                          |
-| `karpenter.sh/capacity-type`           | Purchase type                      | `on-demand`, `spot`                                                                       |
-| `cfke.io/accelerator-name`             | GPU model, no vendor prefix        | `L4`, `T4`, `A100`, `H100`, `L40S`, `V100`                                                |
-| `cfke.io/accelerator-count`            | GPUs per instance                  | `1`, `8`                                                                                  |
-| `cfke.io/accelerator-memory`           | GPU memory in GiB                  | `24`, `80`                                                                                |
+| Label                                  | Description                        | Example values                                                                                       |
+| -------------------------------------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `cfke.io/provider`                     | Cloud provider                     | `aws`, `gcp`, `hetzner`, `upcloud` on auto-provisioned nodes; any value you set on self-managed ones |
+| `topology.kubernetes.io/region`        | Provider's own region              | `us-east-2` (AWS), `europe-west4` (GCP), `fsn1` (Hetzner)                                            |
+| `topology.kubernetes.io/zone`          | Provider's availability zone       | `us-east-2a`                                                                                         |
+| `cfke.io/region` / `cfke.io/subregion` | Cloudfleet's own geography         | `europe` / `central`                                                                                 |
+| `node.kubernetes.io/instance-type`     | Instance type                      | `cpx11`, `m5.large`                                                                                  |
+| `cfke.io/instance-family`              | Instance family, size left to CFKE | `cpx`, `ccx`, `m5`                                                                                   |
+| `kubernetes.io/arch`                   | Architecture                       | `amd64`, `arm64`                                                                                     |
+| `karpenter.sh/capacity-type`           | Purchase type                      | `on-demand`, `spot`                                                                                  |
+| `cfke.io/accelerator-name`             | GPU model, no vendor prefix        | `L4`, `T4`, `A100`, `H100`, `L40S`, `V100`                                                           |
+| `cfke.io/accelerator-count`            | GPUs per instance                  | `1`, `8`                                                                                             |
+| `cfke.io/accelerator-memory`           | GPU memory in GiB                  | `24`, `80`                                                                                           |
 
 ## Node Selector Example
 
@@ -121,6 +121,8 @@ spec:
 - **PodDisruptionBudgets**: Define PDBs for critical workloads to ensure availability during node maintenance
 - **Health Checks**: Configure liveness and readiness probes for all containers
 - **Resource-intensive workloads**: Lock CPU-bound pods to dedicated instances (check node labels)
+- **Logs**: Turn on Pod log collection, so logs outlive the pod. Write one JSON object per line with a `level` field
+- **Application metrics**: Add a `ServiceMonitor` labelled `observability.cfke.io/scrape: "true"`
 - **Pod distribution**: Use topologySpreadConstraints for high availability across zones/providers
 
 ## Security
@@ -129,6 +131,7 @@ spec:
 - Use versioned image tags instead of `:latest`
 - Implement NetworkPolicies for zero-trust security
 - Enable TLS on all Ingresses for public-facing services
+- Turn on Kubernetes audit logs, available on every tier, to record who changed what. See the `observability` skill
 
 ## GPU/ML Workloads
 

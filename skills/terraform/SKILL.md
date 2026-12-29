@@ -1,6 +1,6 @@
 ---
 name: terraform
-description: This skill should be used when the user writes, reviews, or applies Terraform/HCL for Cloudfleet (CFKE clusters, fleets, self-managed nodes, the cloudfleet provider), or wants Cloudfleet infrastructure as code instead of the cloudfleet CLI. It is the authority for HCL; the cluster-setup skill covers the CLI and API JSON, whose field names differ.
+description: This skill should be used when the user writes, reviews, or applies Terraform/HCL for Cloudfleet (CFKE clusters, fleets, self-managed nodes, observability filters, the cloudfleet provider), or wants Cloudfleet infrastructure as code instead of the cloudfleet CLI. It is the authority for HCL; the cluster-setup skill covers the CLI and API JSON, whose field names differ.
 user-invocable: true
 argument-hint: "[what to provision]"
 ---
@@ -56,13 +56,14 @@ All of these are schema-valid, so `terraform plan` passes. They fail at **apply*
 | `version_channel` | omit it | from org `versions` | from org `versions` |
 | `networking` | not allowed | allowed, immutable | allowed, immutable |
 | `features` GPU sharing | not allowed | allowed | allowed |
+| `features` `cfob_*` (Pod logs, audit logs) | allowed | allowed | allowed |
 
 `tier` changes in place, up or down. A downgrade that leaves a now-forbidden value (e.g. `extended` on Pro) is rejected.
 
 ## Fleet pitfalls
 
 - **`name` is the fleet's ID.** There is no `id` input. Import is `terraform import cloudfleet_cfke_fleet.<x> <cluster_id>/<fleet_name>`; the `cloudfleet_cfke_fleet` data source takes the fleet name as `id`.
-- **Provider blocks have no `enabled` field.** The block's presence enables the provider: `hetzner { api_key = var.hetzner_api_key }`, `aws { role_arn = ... }`, `gcp { project_id = ... }`. At least one is required, which is checked at apply.
+- **Provider blocks have no `enabled` field.** The block's presence enables the provider: `hetzner { api_key = var.hetzner_api_key }`, `aws { role_arn = ... }`, `gcp { project_id = ... }`, `upcloud { api_key = var.upcloud_api_key }`. At least one is required, which is checked at apply.
 - **Set `constraints` explicitly.** Omitting the block applies `arch = ["amd64"]` and `capacity_type = ["on-demand", "spot"]`. An amd64-only fleet never provisions arm64, which on Hetzner excludes the CAX line, often the cheapest capacity. Unless the user wants amd64 only:
 
   ```hcl
@@ -74,7 +75,23 @@ All of these are schema-valid, so `terraform plan` passes. They fail at **apply*
   Each key omitted inside the block resets to its default. `constraints` are not read back from the API, so drift does not show in `plan`; read the effective values from the `cloudfleet_cfke_fleet` data source.
 - **`taints` is a list attribute, not a block**: `taints = [{ key = "...", value = "...", effect = "NoSchedule" }]`.
 - **Fleet apply returns before the fleet is ready.** The cluster resource waits for `deployed` (up to 20 minutes), so the fleet can depend on it directly. The fleet resource does not wait for `ready`: the `<fleet-name>-secrets` secret in `kube-system` appears about a minute later. Resources that need that secret, a CSI driver in particular, fail if applied in the same run. Put them in a later apply or a separate root module.
-- **The Hetzner token is in state.** `api_key` is marked sensitive, but Terraform state stores it in plain text. Use a remote backend with encryption.
+- **The Hetzner and UpCloud tokens are in state.** `api_key` is marked sensitive, but Terraform state stores it in plain text. Use a remote backend with encryption.
+
+## Observability
+
+Pod logs and Kubernetes audit logs are off by default and available on every tier. When the `features` block is set, both GPU attributes are required, also on Basic, where the strategy must be `none`:
+
+```hcl
+features {
+  gpu_sharing_strategy           = "none"
+  gpu_max_shared_clients_per_gpu = 4
+
+  cfob_workload_logs_enabled = true
+  cfob_audit_logs_enabled    = true
+}
+```
+
+These need provider 1.17 or newer. Collected data is billed by usage. To drop data before it is stored, use `cloudfleet_cfob_logs_filter` and `cloudfleet_cfob_metrics_filter`, which apply to the whole organization. The `observability` skill covers what is collected and how to query it.
 
 ## Updates are a full overwrite
 

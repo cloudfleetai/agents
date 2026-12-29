@@ -60,6 +60,13 @@ kubectl --kubeconfig $KUBECONFIG get events --all-namespaces --sort-by='.lastTim
 - `/api/v1/pods?fieldSelector=status.phase!=Running` — failing pods
 - `/api/v1/events?limit=30` — recent events
 
+**History and usage, with or without kubectl:** Cloudfleet Observability keeps data that the Kubernetes API no longer has: events for 31 days, node service logs, and usage over time. Requires CLI 1.17+.
+
+```bash
+cloudfleet logs query '{service_name="kubernetes-events", k8s_cluster_uid="<cluster-id>"} | detected_level=~"(?i)warn.*"' --since 1h -o json
+cloudfleet metrics query 'sum by (namespace, pod) (increase(kube_pod_container_status_restarts_total{k8s_cluster_uid="<cluster-id>"}[1h])) > 0' -o json
+```
+
 ### 4. Systematic diagnosis
 
 The checks below are independent. If you can run subagents, run them in parallel and have each report facts only (resource states, error messages, event timestamps), not fixes.
@@ -89,7 +96,7 @@ kubectl --kubeconfig $KUBECONFIG top pods --all-namespaces --sort-by=memory | he
 
 Events: warnings in the last 30 minutes, failed scheduling, evictions.
 
-**With MCP only:** Query `/api/v1/namespaces/kube-system/pods` and `/api/v1/nodes` for status details. Note that `kubectl top` equivalents are not available via MCP.
+**With MCP only:** Query `/api/v1/namespaces/kube-system/pods` and `/api/v1/nodes` for status details. MCP has no `kubectl top` equivalent; use `cloudfleet metrics query` for CPU and memory usage (see the `observability` skill).
 
 Group the findings as CRITICAL, WARNING and INFO before moving on.
 
@@ -97,8 +104,9 @@ Group the findings as CRITICAL, WARNING and INFO before moving on.
 
 Based on findings, drill into specific areas:
 
-- **Pod failures**: Check logs with `kubectl logs` (requires kubectl), describe pod for events
-- **Node issues**: Check node conditions, Cilium status
+- **Pod failures**: Check logs with `kubectl logs`, describe pod for events. If the pod is gone or kubectl is missing, query its logs and events with `cloudfleet logs query`; Pod logs are there only if their collection is on
+- **Node issues**: Check node conditions, Cilium status, and the `kubelet` and `containerd` logs in Cloudfleet Observability, which stay readable when the node is down
+- **Unexpected change or deletion**: Query the audit log for who made it, if audit logs were on at the time (see the `observability` skill)
 - **Networking**: Check Cilium pods, CoreDNS, Services/Endpoints
 - **Scheduling**: Check resource requests vs available capacity, taints/tolerations
 - **`No agent available`**: this error means two different things. If the node is `NotReady` and unreachable, it is down (see `self-managed-node-issues`). If nodes are healthy, it is a transient blip in the control plane tunnel, common right after an operator pod restarts. Retry once before investigating.
