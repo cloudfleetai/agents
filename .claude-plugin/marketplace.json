@@ -7,7 +7,7 @@
     "plugins": [
         {
             "name": "cloudfleet",
-            "version": "1.1.0",
+            "version": "1.2.0",
             "source": "./",
             "description": "Operate Cloudfleet Kubernetes Engine (CFKE), Cloudfleet Container Registry (CFCR) and Cloudfleet Observability (CFOB) with guided workflows, debugging, and MCP access."
         }
