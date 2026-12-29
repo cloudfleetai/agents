@@ -58,22 +58,20 @@ cloudfleet clusters delete <cluster-id>     # Delete cluster
 
 ## Full-Replace Updates
 
-`clusters update` and `fleets update` replace the entire resource: any field absent from the request is reset to its default. A flags-only update is rejected client-side before any network call. Read the current state, project the editable fields with `-q`, edit, and pipe it back:
+`clusters update` and `fleets update` replace the entire resource: any field absent from the request is reset to its default. A flags-only update is rejected client-side before any network call. Read the current state, edit it, and pipe it back:
 
 ```bash
-cloudfleet clusters describe <cluster-id> \
-  -q "{name: name, tier: tier, version_channel: version_channel, release_channel: release_channel, features: features}" \
-  -o yaml | cloudfleet clusters update <cluster-id> -f - --tier pro
+cloudfleet clusters describe <cluster-id> -o yaml \
+  | cloudfleet clusters update <cluster-id> -f - --tier pro
 ```
 
-Read responses also carry read-only fields (`id`, `status`, `endpoint`, `networking`, timestamps) that updates reject, which is why the projection matters.
+Send the whole `describe` output. Updates ignore the fields set by Cloudfleet, such as `status`, `endpoint` and timestamps. A cluster's `region` and `networking` and a fleet's `id` are fixed at creation: leave them as they are, because an update with a different value fails. Do not select fields with `-q`, because every editable field left out is reset.
 
 The same recipe edits one field on an existing fleet. Changing `scalingProfile` means sending the whole fleet back, providers included, because a body with only that field is rejected for having no enabled cloud provider:
 
 ```bash
-cloudfleet clusters fleets describe <cluster-id> <fleet-id> \
-  -q "{scalingProfile: scalingProfile, limits: limits, constraints: constraints, aws: aws, gcp: gcp, hetzner: hetzner}" \
-  -o yaml | cloudfleet clusters fleets update <cluster-id> <fleet-id> -f - --scalingprofile conservative
+cloudfleet clusters fleets describe <cluster-id> <fleet-id> -o yaml \
+  | cloudfleet clusters fleets update <cluster-id> <fleet-id> -f - --scalingprofile conservative
 ```
 
 **The Hetzner token survives this.** `describe` never returns the real key: it comes back as a row of asterisks, and sending that placeholder back means "keep the key I already have". Round-tripping it is safe and is the intended way to edit a fleet without re-supplying the secret. Do not try to substitute the real token, and do not warn the user that their credentials are at risk.
