@@ -106,7 +106,7 @@ Based on findings, drill into specific areas:
 
 ### 6. Consult the troubleshooting docs
 
-Once the symptom is identified, open the matching page under `https://cloudfleet.ai/docs/troubleshooting/<slug>/` and follow it. **Fetch the page and read it. Never answer from the slug alone** — these pages change often, and a plausible-sounding answer reconstructed from the URL will be wrong.
+Once the symptom is identified, open the matching page under `https://cloudfleet.ai/docs/kubernetes/troubleshooting/<slug>/` and follow it. **Fetch the page and read it. Never answer from the slug alone** — these pages change often, and a plausible-sounding answer reconstructed from the URL will be wrong.
 
 | Symptom                                                                       | Slug                            |
 | ----------------------------------------------------------------------------- | ------------------------------- |
@@ -120,7 +120,7 @@ Once the symptom is identified, open the matching page under `https://cloudfleet
 | PVC stuck `Pending`, PVs stuck attaching or mounting, disk pressure evictions | `persistent-volume-issues`      |
 | Self-managed node will not join, frozen, or has host DNS problems             | `self-managed-node-issues`      |
 
-If a fetch returns 404 the page was renamed. Fetch the index at https://cloudfleet.ai/docs/troubleshooting/ and pick from there rather than guessing a new slug.
+If a fetch returns 404 the page was renamed. Find the current page in https://cloudfleet.ai/llms.txt and use that URL rather than guessing a new slug.
 
 ### 7. Summary
 
