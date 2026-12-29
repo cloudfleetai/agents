@@ -1,6 +1,6 @@
 ---
 name: cluster-setup
-description: This skill should be used when the user wants to create a CFKE cluster, set up fleets, connect cloud providers (AWS, GCP, Hetzner), add self-managed nodes, or get a new Cloudfleet environment running using the cloudfleet CLI or API. For Terraform/HCL use the terraform skill instead; the schemas differ.
+description: This skill should be used when the user wants to create a CFKE cluster, set up fleets, connect cloud providers (AWS, GCP, Hetzner, UpCloud), add self-managed nodes, or get a new Cloudfleet environment running using the cloudfleet CLI or API. For Terraform/HCL use the terraform skill instead; the schemas differ.
 user-invocable: true
 argument-hint: "[cluster-name]"
 ---
@@ -50,7 +50,12 @@ version_channel: <version id from quota.versions>
 EOF
 ```
 
-Optional at create time, all Pro/Enterprise only: `release_channel` (`rapid`/`stable`/`extended`, how fast the control plane adopts new versions), `features` (GPU sharing via time-slicing or MPS), and `networking` (custom pod/service CIDRs, IPv4/IPv6 dual-stack). `networking` is immutable once the cluster exists. See [references/cluster-setup.md](references/cluster-setup.md).
+Optional at create time:
+
+- Every tier: the `cfob_*` settings under `features`, which turn on Pod logs and Kubernetes audit logs in Cloudfleet Observability (see the `observability` skill).
+- Pro/Enterprise only: `release_channel` (`rapid`/`stable`/`extended`, how fast the control plane adopts new versions), GPU sharing under `features` (time-slicing or MPS), and `networking` (custom pod/service CIDRs, IPv4/IPv6 dual-stack). `networking` is immutable once the cluster exists.
+
+See [references/cluster-setup.md](references/cluster-setup.md).
 
 Control plane provisions in 2-3 minutes. The cluster starts with zero worker nodes — they provision on-demand when workloads are scheduled.
 
@@ -62,7 +67,7 @@ A fleet connects a cloud provider account so CFKE can auto-provision nodes. At l
 
 Wait for the cluster to reach status `deployed` first. Creating a fleet while the cluster is still provisioning returns 409.
 
-**Fleets are not region-scoped** — a single Hetzner fleet can provision nodes in any Hetzner region (nbg1, fsn1, hel1, ash, sin, etc.). The same applies to AWS and GCP. Use node labels (`topology.kubernetes.io/region`) and placement constraints to control where workloads land.
+**Fleets are not region-scoped** — a single Hetzner fleet can provision nodes in any Hetzner region (nbg1, fsn1, hel1, ash, sin, etc.). The same applies to AWS, GCP and UpCloud. Use node labels (`topology.kubernetes.io/region`) and placement constraints to control where workloads land.
 
 ```bash
 cloudfleet clusters fleets create <cluster-id> -f - <<EOF
@@ -88,7 +93,7 @@ Every provider block needs `"enabled": true` alongside its credentials.
 until [ "$(cloudfleet clusters fleets describe <cluster-id> <fleet-id> -o json -q ready)" = "true" ]; do sleep 5; done
 ```
 
-Auto-provisioning providers: Hetzner (API token), AWS (IAM role ARN), GCP (project ID). These are the only three in the public fleet schema; Upcloud, Exoscale, Scaleway, and OVH are in private preview: enabling one takes a `general` support ticket (see the `contact` skill). For anything else, join nodes as self-managed. A single fleet can span multiple providers. See [references/cluster-setup.md](references/cluster-setup.md) for all provider examples.
+Auto-provisioning providers: Hetzner (API token), AWS (IAM role ARN), GCP (project ID), UpCloud (API token). These are the only four in the public fleet schema; Exoscale, Scaleway, and OVH are in private preview: enabling one takes a `general` support ticket (see the `contact` skill). For anything else, join nodes as self-managed. A single fleet can span multiple providers. See [references/cluster-setup.md](references/cluster-setup.md) for all provider examples.
 
 **Updates replace the whole resource.** `clusters update` and `fleets update` are full PUTs: any field left out resets to its default, and a flags-only update is rejected client-side. Read the current state, edit it, pipe it back. See [references/cluster-setup.md](references/cluster-setup.md).
 

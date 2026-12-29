@@ -37,5 +37,6 @@ See [references/best-practices.md](references/best-practices.md) for nodeSelecto
 - **PodDisruptionBudgets**: Define PDBs for critical workloads
 - **Health Checks**: Configure liveness/readiness probes on all containers
 - **Security**: No privileged containers, versioned image tags, NetworkPolicies, TLS on Ingresses
+- **Observability**: Metrics and events are collected by default. For production, turn on Pod logs and audit logs (see the `observability` skill)
 - **GPU/ML**: Use `cfke.io/accelerator-name` label, set `nvidia.com/gpu` requests
 - **Container Registries**: CFCR, AWS ECR, and GCP Artifact Registry work without imagePullSecrets

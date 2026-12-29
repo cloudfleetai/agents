@@ -1,6 +1,6 @@
 # Cloudfleet plugin for AI coding agents
 
-Plugin by [Cloudfleet](https://cloudfleet.ai) for AI coding agents: operate Cloudfleet Kubernetes Engine (CFKE) and Cloudfleet Container Registry (CFCR) with guided workflows, debugging aids, and preconfigured MCP access. One repository serves every agent below.
+Plugin by [Cloudfleet](https://cloudfleet.ai) for AI coding agents: operate Cloudfleet Kubernetes Engine (CFKE), Cloudfleet Container Registry (CFCR) and Cloudfleet Observability (CFOB) with guided workflows, debugging aids, and preconfigured MCP access. One repository serves every agent below.
 
 ## Supported agents
 
@@ -19,6 +19,7 @@ Plugin by [Cloudfleet](https://cloudfleet.ai) for AI coding agents: operate Clou
 - **Feedback prompts**: modelled on the Stripe plugin. When a Cloudfleet skill, MCP tool or CLI command fails, and occasionally after Cloudfleet work, hooks ask the agent to assess it and offer to send feedback through the `feedback_send` MCP tool, or `cloudfleet feedback` on CLI 1.10.0+. The agent shows the draft and sends only after you approve. Coverage differs by agent; see the table above.
 - **Reaching Cloudfleet**: the `contact` skill routes between support tickets (problems that need back-and-forth or debugging), the roadmap (see, vote on, or suggest concrete features), and feedback (papercuts and quick notes).
 - **Background knowledge** — CFKE architecture, CFCR usage, best practices (resource requests, load balancers, node placement) auto-triggered when relevant
+- **Observability**: query metrics, logs, events and audit logs in Cloudfleet Observability, and choose what is collected
 - **Guided workflows** — cluster setup via the CLI or Terraform, fleet configuration, self-managed nodes, debugging
 
 ## Installation
@@ -147,13 +148,14 @@ Once installed, try these prompts:
 - `Write Terraform for a CFKE cluster with a Hetzner fleet`: HCL against the Cloudfleet provider
 - `Check if my cluster follows best practices` — audits deployments for resource requests, LB policy, node placement
 - `Debug my cluster, pods are stuck in Pending` — systematic debugging workflow
+- `Who deleted my deployment?`: searches the Kubernetes audit log
 - `Is anyone else asking for ARM nodes on Hetzner?`: checks the roadmap, votes, or suggests it
 - `Push my app image to CFCR` — container registry guidance
 - `Add a self-managed node to my cluster` — join any Linux server
 
 ## Requirements
 
-- [Cloudfleet CLI](https://cloudfleet.ai/docs/kubernetes/introduction/getting-started/) v1.2+ (write commands changed their input model in 1.0)
+- [Cloudfleet CLI](https://cloudfleet.ai/docs/kubernetes/introduction/getting-started/) v1.17+
 - A Cloudfleet account with at least one configured authentication profile
 - (Optional) `kubectl` for full cluster access
 - `jq`, required by the feedback hook. Without it the hook stays silent.
@@ -172,6 +174,7 @@ Once installed, try these prompts:
 | `cluster-info`   | Yes       | List and inspect Cloudfleet clusters                         |
 | `query-cluster`  | Yes       | Query Kubernetes resources (kubectl or MCP)                  |
 | `debug-cluster`  | Yes       | Guided cluster debugging workflow                            |
+| `observability`  | Yes       | Metrics, logs, events and audit logs                         |
 | `cluster-setup`  | Yes       | Create clusters, fleets, add self-managed nodes with the CLI |
 | `terraform`      | Yes       | Clusters, fleets and nodes with the Terraform provider       |
 | `best-practices` | Auto      | Resource requests, LB policy, node placement                 |

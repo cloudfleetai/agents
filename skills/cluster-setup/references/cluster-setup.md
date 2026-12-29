@@ -16,7 +16,7 @@ Empty or missing lists mean the organization has no billing address or payment m
 
 ### CLI Command
 
-Write commands take named flags for top-level scalar fields, a YAML or JSON document via `-f <file>` (or `-f -` for stdin), or both, with flags layered on the document as overrides. Requires CLI 1.2+.
+Write commands take named flags for top-level scalar fields, a YAML or JSON document via `-f <file>` (or `-f -` for stdin), or both, with flags layered on the document as overrides.
 
 Read commands accept `-o auto|json|yaml|table` and a `-q` JMESPath projection. Pass `-o json` so output does not depend on a pinned profile default.
 
@@ -37,15 +37,15 @@ Create returns the new cluster ID as a bare JSON string.
 
 ### Parameters
 
-| Field             | Required | Description                                                                                               |
-| ----------------- | -------- | --------------------------------------------------------------------------------------------------------- |
-| `name`            | Yes      | Cluster name (1-63 chars)                                                                                 |
-| `tier`            | Yes      | From `quota.cluster_tiers`                                                                                |
-| `region`          | No       | Control plane region from `quota.regions`. Does NOT restrict where worker nodes are provisioned.          |
-| `version_channel` | No       | Kubernetes version, from `quota.versions` (use the `id` field). Pro/Enterprise only.                      |
-| `release_channel` | No       | `rapid` (default), `stable` (Pro+), or `extended` (Enterprise). Controls upgrade pace.                    |
-| `features`        | No       | `gpu_sharing_strategy` (`none`/`mps`/`time_slicing`) + `gpu_max_shared_clients_per_gpu` (2-48). Pro+.     |
-| `networking`      | No       | `pod_cidr`, `service_cidr`, `dual_stack`, `pod_cidr_v6`, `service_cidr_v6`. Pro+, immutable after create. |
+| Field             | Required | Description                                                                                                                                                                                                        |
+| ----------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `name`            | Yes      | Cluster name (1-63 chars)                                                                                                                                                                                          |
+| `tier`            | Yes      | From `quota.cluster_tiers`                                                                                                                                                                                         |
+| `region`          | No       | Control plane region from `quota.regions`. Does NOT restrict where worker nodes are provisioned.                                                                                                                   |
+| `version_channel` | No       | Kubernetes version, from `quota.versions` (use the `id` field). Pro/Enterprise only.                                                                                                                               |
+| `release_channel` | No       | `rapid` (default), `stable` (Pro+), or `extended` (Enterprise). Controls upgrade pace.                                                                                                                             |
+| `features`        | No       | `cfob_workload_logs_enabled`, `cfob_audit_logs_enabled`, `cfob_workload_metrics_label_required`: every tier. `gpu_sharing_strategy` (`none`/`mps`/`time_slicing`) + `gpu_max_shared_clients_per_gpu` (2-48): Pro+. |
+| `networking`      | No       | `pod_cidr`, `service_cidr`, `dual_stack`, `pod_cidr_v6`, `service_cidr_v6`. Pro+, immutable after create.                                                                                                          |
 
 ### Other Cluster Commands
 
@@ -74,7 +74,7 @@ cloudfleet clusters fleets describe <cluster-id> <fleet-id> -o yaml \
   | cloudfleet clusters fleets update <cluster-id> <fleet-id> -f - --scalingprofile conservative
 ```
 
-**The Hetzner token survives this.** `describe` never returns the real key: it comes back as a row of asterisks, and sending that placeholder back means "keep the key I already have". Round-tripping it is safe and is the intended way to edit a fleet without re-supplying the secret. Do not try to substitute the real token, and do not warn the user that their credentials are at risk.
+**The Hetzner or UpCloud token survives this.** `describe` never returns the real key: it comes back as a row of asterisks, and sending that placeholder back means "keep the key I already have". Round-tripping it is safe and is the intended way to edit a fleet without re-supplying the secret. Do not try to substitute the real token, and do not warn the user that their credentials are at risk.
 
 ## Fleet Creation
 
@@ -138,6 +138,23 @@ Requires:
 - Grant IAM roles to Cloudfleet-managed service account
 - Default VPC with automatic subnet creation in the GCP project
 
+### UpCloud
+
+```bash
+cloudfleet clusters fleets create <cluster-id> -f - <<EOF
+{
+  "id": "upcloud-fleet",
+  "upcloud": {
+    "enabled": true,
+    "apiKey": "<upcloud-api-token>"
+  },
+  "limits": { "cpu": 24 }
+}
+EOF
+```
+
+Create the token in the UpCloud Control Panel under Account → API tokens. It starts with `ucat_`. Leave **Allowed IP ranges** at the default. UpCloud tokens expire after at most 365 days, so replace the token in the fleet before then.
+
 ### Multi-Provider Fleet
 
 A single fleet can include multiple providers:
@@ -158,7 +175,7 @@ EOF
 | Field            | Description                                                                                                                                                                                                                        |
 | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `id`             | Fleet ID, set at creation                                                                                                                                                                                                          |
-| `<provider>`     | `hetzner`, `aws`, or `gcp`. Each needs `"enabled": true` plus its credentials. At least one must be enabled.                                                                                                                       |
+| `<provider>`     | `hetzner`, `aws`, `gcp`, or `upcloud`. Each needs `"enabled": true` plus its credentials. At least one must be enabled.                                                                                                            |
 | `limits.cpu`     | Maximum total vCPU across all nodes in the fleet. Prevents runaway costs.                                                                                                                                                          |
 | `scalingProfile` | `conservative` (the default), `balanced` or `aggressive`. Controls how eagerly the auto-provisioner consolidates under-utilized nodes: `balanced` repacks them only when the saving justifies the evictions.                       |
 | `constraints`    | Map of label to allowed values, pinning what the auto-provisioner may pick. Each listed label needs >=1 value. Omitting the block applies server defaults, including `kubernetes.io/arch: ["amd64"]`, so arm64 must be opted into. |

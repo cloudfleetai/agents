@@ -66,6 +66,8 @@ Use the `clusters_query` tool with the cluster ID and Kubernetes API path:
 
 When using MCP, prefer narrowing queries with namespace, label selectors, or pagination to avoid large responses.
 
+For logs, metrics, events of deleted objects, or who changed a resource, use the `observability` skill. It works without kubectl.
+
 ### 4. Present results
 
 Format the response in a readable way — tables for list results, structured details for single resources. Highlight any issues (unhealthy pods, pending resources, error events).

@@ -53,6 +53,10 @@ Any Linux server can join a CFKE cluster with a single command, enabling hybrid 
 
 Enables `kubectl exec`, `kubectl logs`, and webhook traffic from the control plane to reach pods on data plane nodes through the VPN tunnel.
 
+### Cloudfleet Observability
+
+An agent on each node (pods named `cfob-*` in `kube-system`) sends metrics and logs to Cloudfleet Observability. API server metrics, Kubernetes object state, events and audit logs are collected in the control plane and use no node resources. Cloudfleet runs and updates the agents, so do not edit or remove them. See the `observability` skill.
+
 ## Auto-Provisioning Fleets
 
 Fleets are configured via the Cloudfleet API or CLI (`cloudfleet clusters fleets`). Users define which cloud providers to use, resource limits (max vCPUs), and regions. CFKE handles the underlying node provisioning automatically — users do not manage NodePool or NodeClass resources directly.

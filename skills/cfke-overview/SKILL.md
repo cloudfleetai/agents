@@ -21,7 +21,7 @@ CFKE (Cloudfleet Kubernetes Engine) is a fully managed Kubernetes platform. A si
 
 ### Supported Infrastructure
 
-- **Auto-provisioning**: AWS, GCP, and Hetzner Cloud. Upcloud, Exoscale, Scaleway, and OVH are in private preview and are enabled through a support ticket, not self-service.
+- **Auto-provisioning**: AWS, GCP, Hetzner Cloud, and UpCloud. Exoscale, Scaleway, and OVH are in private preview and are enabled through a support ticket, not self-service.
 - **Self-managed**: Any Linux server can join with a single command. This is how Vultr, Proxmox, VMware, bare metal, and any other provider without native auto-provisioning are used.
 - **Hybrid**: Mix cloud and on-premise nodes in the same cluster
 
@@ -33,7 +33,7 @@ Three tiers, all paid. There is no free tier.
 - **Pro**: multi-AZ, dedicated control plane, 99.95% SLA, 8-hour support response, release channels. Production workloads.
 - **Enterprise**: everything in Pro plus a 99.99% custom SLA, 1-hour support response with a named TAM, extended support for older Kubernetes versions, control plane private networking and authorized networks, and compliance reports.
 
-Cluster size is unlimited on every tier. Fetch current pricing from https://cloudfleet.ai/pricing rather than quoting figures.
+Every tier includes Cloudfleet Observability, with Kubernetes audit logs available as an opt-in. Cluster size is unlimited on every tier. Fetch current pricing from https://cloudfleet.ai/pricing rather than quoting figures.
 
 ## Key Concepts
 
@@ -41,4 +41,5 @@ Cluster size is unlimited on every tier. Fetch current pricing from https://clou
 - **Secure Global Networking** — WireGuard encrypted tunnels + Cilium CNI with zero-trust model
 - **Just-in-Time Infrastructure** — auto-provisioning fleets, cost-optimized node selection
 - **Self-managed Nodes** — any Linux server joins via single command (`cfke.io/provider: self-managed`)
+- **Cloudfleet Observability (CFOB)**: metrics, node logs and Kubernetes events from every cluster by default; Pod logs and audit logs are opt-in. See the `observability` skill
 - **Konnectivity** — tunnels `kubectl exec/logs` and webhooks from control plane to data plane
