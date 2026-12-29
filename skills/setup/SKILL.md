@@ -65,7 +65,7 @@ sudo dnf install cloudfleet
 winget install Cloudfleet.CLI
 ```
 
-For other platforms, direct to https://cloudfleet.ai/docs/introduction/getting-started/
+For other platforms, direct to https://cloudfleet.ai/docs/kubernetes/introduction/getting-started/
 
 ### 3. Add a profile
 

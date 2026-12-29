@@ -153,7 +153,7 @@ Once installed, try these prompts:
 
 ## Requirements
 
-- [Cloudfleet CLI](https://cloudfleet.ai/docs/introduction/getting-started/) v1.2+ (write commands changed their input model in 1.0)
+- [Cloudfleet CLI](https://cloudfleet.ai/docs/kubernetes/introduction/getting-started/) v1.2+ (write commands changed their input model in 1.0)
 - A Cloudfleet account with at least one configured authentication profile
 - (Optional) `kubectl` for full cluster access
 - `jq`, required by the feedback hook. Without it the hook stays silent.
@@ -161,8 +161,8 @@ Once installed, try these prompts:
 ## Documentation
 
 - [Cloudfleet Docs](https://cloudfleet.ai/docs)
-- [MCP Server](https://cloudfleet.ai/docs/introduction/mcp-server/)
-- [Getting Started](https://cloudfleet.ai/docs/introduction/getting-started/)
+- [MCP Server](https://cloudfleet.ai/docs/platform/developer-tools/mcp-server/)
+- [Getting Started](https://cloudfleet.ai/docs/kubernetes/introduction/getting-started/)
 
 ## Skills
 
